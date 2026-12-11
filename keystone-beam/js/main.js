@@ -38,39 +38,6 @@
   }
 
   /*
-   * Enhance the mobile navigation for accessibility. Adds ESC key support
-   * to close the drawer, traps focus while open and returns focus to
-   * the toggle button upon closing.
-   */
-  function kbInitMobileNavA11y() {
-    const toggle = document.querySelector('.nav__toggle');
-    const drawer = document.querySelector('.nav__menu');
-    if (!toggle || !drawer) return;
-    function onKey(e) {
-      // Close on Escape
-      if (e.key === 'Escape' && drawer.classList.contains('nav__menu--open')) {
-        toggle.click();
-        toggle.focus();
-      }
-      // Trap focus within the drawer when open
-      if (e.key === 'Tab' && drawer.classList.contains('nav__menu--open')) {
-        const focusables = Array.from(drawer.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])'));
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          last.focus();
-          e.preventDefault();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          first.focus();
-          e.preventDefault();
-        }
-      }
-    }
-    document.addEventListener('keydown', onKey);
-  }
-
-  /*
    * Provide smooth scrolling to in‑page anchors while respecting the
    * user's reduced‑motion preference. Adjusts the scroll offset to
    * account for the fixed header height.
@@ -116,29 +83,38 @@
     const navMenu = document.querySelector('.nav__menu');
     const navLinks = navMenu.querySelectorAll('a.nav__link');
 
-    const toggleMenu = () => {
-      const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
-      navToggle.setAttribute('aria-expanded', String(!isExpanded));
-      navMenu.classList.toggle('nav__menu--open');
-      document.body.classList.toggle('menu-open');
-    };
+    function setMenu(open) {
+      navToggle.setAttribute('aria-expanded', String(open));
+      navMenu.classList.toggle('nav__menu--open', open);
+      document.body.classList.toggle('menu-open', open);
+    }
 
-    navToggle.addEventListener('click', toggleMenu);
+    function menuIsOpen() {
+      return navToggle.getAttribute('aria-expanded') === 'true';
+    }
 
-    navLinks.forEach((link) => {
-      link.addEventListener('click', () => {
-        // close menu after selecting a link on mobile
-        if (navMenu.classList.contains('nav__menu--open')) {
-          toggleMenu();
-        }
+    navToggle.addEventListener('click', () => setMenu(!menuIsOpen()));
+    navToggle.closest('nav').addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menuIsOpen()) {
+        navToggle.focus();
+        setMenu(false);
+      }
+    });
+    navToggle.closest('nav').addEventListener('focusout', event => {
+      if (menuIsOpen() && event.relatedTarget && !navToggle.closest('nav').contains(event.relatedTarget)) setMenu(false);
+    });
+    navLinks.forEach(link => {
+      link.addEventListener('click', event => {
+        if (!menuIsOpen() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = document.querySelector(link.hash);
+        target?.setAttribute('tabindex', '-1');
+        target?.focus({ preventScroll:true });
+        setMenu(false);
       });
     });
-
-    // Close menu on escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navMenu.classList.contains('nav__menu--open')) {
-        toggleMenu();
-      }
+    matchMedia('(max-width: 768px)').addEventListener('change', ({ matches }) => {
+      if (matches && navMenu.contains(document.activeElement)) navToggle.focus();
+      setMenu(false);
     });
 
     /* ===== Lightbox Gallery ===== */
@@ -163,6 +139,7 @@
       });
 
       let currentIndex = 0;
+      let lightboxTrigger;
 
       const updateLightbox = (index) => {
         const item = galleryItems[index];
@@ -171,15 +148,20 @@
         lightboxCaption.innerHTML = `<strong>${item.title}</strong><br>${item.desc}`;
       };
 
-      const openLightbox = (index) => {
+      const openLightbox = (index, trigger) => {
+        lightboxTrigger = trigger;
+        lightbox.hidden = false;
         currentIndex = index;
         updateLightbox(currentIndex);
         lightbox.classList.add('lightbox--active');
         document.body.style.overflow = 'hidden';
+        btnClose.focus();
       };
 
       const closeLightbox = () => {
         lightbox.classList.remove('lightbox--active');
+        lightbox.hidden = true;
+        lightboxTrigger.focus();
         document.body.style.overflow = '';
       };
 
@@ -194,7 +176,8 @@
       };
 
       projects.forEach((fig, idx) => {
-        fig.addEventListener('click', () => openLightbox(idx));
+        const trigger = fig.querySelector('.project__trigger');
+        trigger.addEventListener('click', () => openLightbox(idx, trigger));
       });
 
       btnClose.addEventListener('click', closeLightbox);
@@ -206,13 +189,24 @@
       document.addEventListener('keydown', (e) => {
         if (!lightbox.classList.contains('lightbox--active')) return;
         switch (e.key) {
+          case 'Tab':
+            if (e.shiftKey && document.activeElement === btnClose) {
+              e.preventDefault();
+              btnNext.focus();
+            } else if (!e.shiftKey && document.activeElement === btnNext) {
+              e.preventDefault();
+              btnClose.focus();
+            }
+            break;
           case 'Escape':
             closeLightbox();
             break;
           case 'ArrowRight':
+            e.preventDefault();
             showNext();
             break;
           case 'ArrowLeft':
+            e.preventDefault();
             showPrev();
             break;
         }
@@ -224,52 +218,28 @@
     const btnTestPrev = document.querySelector('.testimonials__prev');
     const btnTestNext = document.querySelector('.testimonials__next');
     let testimonialIndex = 0;
-    let testimonialInterval;
-
-    const setAria = (el, active) => {
-      el.setAttribute('aria-hidden', String(!active));
-    };
-
-    const showTestimonial = (index) => {
+    function showTestimonial(index) {
       testimonialEls.forEach((el, i) => {
-        const isActive = i === index;
-        el.classList.toggle('active', isActive);
-        setAria(el, isActive);
+        const active = i === index;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-hidden', String(!active));
       });
-    };
-
-    const startCarousel = () => {
-      testimonialInterval = setInterval(() => {
-        testimonialIndex = (testimonialIndex + 1) % testimonialEls.length;
-        showTestimonial(testimonialIndex);
-      }, 7000);
-    };
-
-    const stopCarousel = () => {
-      clearInterval(testimonialInterval);
-    };
-
-    if (testimonialEls.length) {
-      // Ensure exactly one active on load
-      const presetIndex = testimonialEls.findIndex(el => el.classList.contains('active'));
-      testimonialIndex = presetIndex >= 0 ? presetIndex : 0;
-      showTestimonial(testimonialIndex);
-      startCarousel();
     }
 
-    btnTestPrev && btnTestPrev.addEventListener('click', () => {
-      stopCarousel();
-      testimonialIndex = (testimonialIndex - 1 + testimonialEls.length) % testimonialEls.length;
+    if (testimonialEls.length) {
+      const presetIndex = testimonialEls.findIndex(el => el.classList.contains('active'));
+      testimonialIndex = Math.max(0, presetIndex);
       showTestimonial(testimonialIndex);
-      startCarousel();
-    });
 
-    btnTestNext && btnTestNext.addEventListener('click', () => {
-      stopCarousel();
-      testimonialIndex = (testimonialIndex + 1) % testimonialEls.length;
-      showTestimonial(testimonialIndex);
-      startCarousel();
-    });
+      btnTestPrev?.addEventListener('click', () => {
+        testimonialIndex = (testimonialIndex - 1 + testimonialEls.length) % testimonialEls.length;
+        showTestimonial(testimonialIndex);
+      });
+      btnTestNext?.addEventListener('click', () => {
+        testimonialIndex = (testimonialIndex + 1) % testimonialEls.length;
+        showTestimonial(testimonialIndex);
+      });
+    }
 
     /* ===== Contact Form Validation ===== */
     const form = document.getElementById('contact-form');
@@ -284,10 +254,12 @@
         const showError = (input, msg) => {
           const errorEl = input.parentElement.querySelector('.form__error');
           errorEl.textContent = msg;
+          input.setAttribute('aria-invalid', 'true');
         };
         const clearError = (input) => {
           const errorEl = input.parentElement.querySelector('.form__error');
           errorEl.textContent = '';
+          input.removeAttribute('aria-invalid');
         };
         // Name validation
         if (!name.value.trim()) {
@@ -323,6 +295,7 @@
         }
         if (!valid) {
           e.preventDefault();
+          form.querySelector('[aria-invalid="true"]')?.focus();
         }
       });
     }
@@ -337,7 +310,6 @@
     // accessible mobile navigation and smooth scrolling respecting
     // user motion preferences. Definitions live below.
     kbInitActiveSection();
-    kbInitMobileNavA11y();
     kbInitSmoothScroll();
   });
 })();

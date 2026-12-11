@@ -126,11 +126,11 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .btn--primary {
   background-color: var(--color-primary90);
-  color: var(--color-light);
+  color: var(--color-dark);
 }
 .btn--primary:hover,
 .btn--primary:focus {
-  background-color: rgba(45, 25, 10, 0.65);
+  background-color: #523522;
   color: var(--color-light);
 }
 
@@ -148,7 +148,7 @@ a:focus, button:focus, input:focus, textarea:focus {
    unchanged elsewhere on the site. */
 .hero .btn--secondary {
   background-color: var(--color-primary90);
-  color: var(--color-light);
+  color: var(--color-dark);
   border-color: transparent;
 }
 .hero .btn--secondary:hover,
@@ -281,7 +281,7 @@ a:focus, button:focus, input:focus, textarea:focus {
     position: fixed;
     top: var(--header-height);
     right: 0;
-    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
     width: 80%;
     max-width: 300px;
     background-color: var(--color-dark);
@@ -289,14 +289,13 @@ a:focus, button:focus, input:focus, textarea:focus {
     align-items: flex-start;
     padding: 2rem;
     gap: var(--nav-gap); /* ✅ keep spacing consistent */
-    transform: translateX(100%);
-    transition: transform var(--transition);
+    display: none;
     box-shadow: var(--shadow-md);
     overflow-y: auto;
   }
 
   .nav__menu--open { 
-    transform: translateX(0); 
+    display: flex;
   }
 
   .nav__link { 
@@ -445,8 +444,8 @@ a:focus, button:focus, input:focus, textarea:focus {
   color: var(--color-light);
   text-align: center;
   /* Serve the hero background in multiple formats for optimal performance */
+  background-image: url('../images/hero.png');
   background-image: image-set(
-    url('../images/hero.avif') type('image/avif'),
     url('../images/hero.webp') type('image/webp'),
     url('../images/hero.png') type('image/png')
   );
@@ -462,22 +461,11 @@ a:focus, button:focus, input:focus, textarea:focus {
   padding-inline: clamp(16px, 4vw, 64px);
 }
 
-/* Soft overlay for readability (slightly stronger at bottom) */
+/* Keep the architectural image visible beneath a warm contrast scrim. */
 .hero__overlay {
   position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  /* Warm, subtle overlay: bronze and steel tint instead of harsh black */
-  /*
-    Warm golden overlay: start with a semi‑opaque wood tone and fade
-    into a deeper slate hue. This tint improves legibility on busy
-    backgrounds without using a solid bubble.
-  */
-  background: linear-gradient(
-    180deg,
-    rgba(var(--color-wood-rgb), 0.88) 0%,   /* top: 88% opacity */
-    rgba(24, 24, 24, 0.98) 100%            /* bottom: 98% opacity */
-  );
+  inset: 0;
+  background: linear-gradient(180deg, rgba(61, 42, 29, .86), rgba(24, 24, 24, .94));
   z-index: 1;
 }
 
@@ -505,6 +493,9 @@ a:focus, button:focus, input:focus, textarea:focus {
 .hero__content .header__brand-name--dark {
   font-size: 2.5rem;
   line-height: 1.2;
+  color: var(--color-light);
+  background-image: none;
+  -webkit-text-stroke: 0;
 }
 
 /* === HERO ACTIONS (buttons) === */
@@ -533,20 +524,20 @@ a:focus, button:focus, input:focus, textarea:focus {
   font-size: 2.25rem;
   font-weight: 600;
   margin: 0 0 0.25rem 0;
-  color: #2b2f33; /* slate/charcoal */
+  color: var(--color-light);
 }
 
 /* default = desktop, keep them inline */
 .hero__title span {
   display: inline;
-  white-space: nowrap; /* keeps each phrase from splitting mid-word */
+  white-space: normal;
 }
 
 .hero__subtitle {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--color-unique);
+  color: #eed2a9;
   margin: 0 0 0.75rem 0;
 }
 .hero__text {
@@ -587,12 +578,7 @@ a:focus, button:focus, input:focus, textarea:focus {
     font-size: 1.35rem;
   }
   
-  /* mobile = force line breaks at each span */
-@media (max-width: 768px) {
-  .hero__title span {
-    display: block;      /* each span starts on its own line */
-  }
-}
+    .hero__title span { display:block; }
 
 .hero__subtitle {
   display: flex;          /* keep items in one line if space allows */
@@ -663,7 +649,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .services__link {
   font-size: 0.875rem;
-  color: var(--color-primary);
+  color: #72512c;
   font-weight: 500;
   text-decoration: underline;
 }
@@ -756,7 +742,7 @@ a:focus, button:focus, input:focus, textarea:focus {
   transition: transform var(--transition);
   font-size: 0.875rem;
 }
-.project:hover .project__caption { transform: translateY(0); }
+.project:hover .project__caption, .project:focus-within .project__caption { transform: translateY(0); }
 
 .project__title { font-weight: 600; font-family: var(--font-body); }
 .project__desc  { font-weight: 400; }
@@ -977,7 +963,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 }
 
 .testimonial__stars {
-  color: var(--color-primary);
+  color: #765226;
   font-size: 1.2rem;
 }
 
@@ -1062,7 +1048,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .form__error {
   font-size: 0.875rem;
-  color: red;
+  color: #a8241a;
 }
 
 /* UPDATED: center the button */
@@ -1250,7 +1236,7 @@ h1, h2, h3 {
   /* Desktop footer: lock items into columns */
   .footer__inner {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 1.5rem;
     text-align: left;
@@ -1260,3 +1246,11 @@ h1, h2, h3 {
   .footer__social { justify-self: end; }
 }
 
+
+.demo-note { color:inherit; font-size:.875rem; }
+.project__trigger { display:block; width:100%; padding:0; border:0; background:none; }
+.project__trigger:focus-visible { outline:3px solid #fff; outline-offset:-5px; }
+.project__caption { pointer-events:none; }
+.lightbox[hidden] { display:none; }
+.lightbox__img { max-height:60dvh; }
+.lightbox__caption { max-width:100%; overflow-wrap:anywhere; }

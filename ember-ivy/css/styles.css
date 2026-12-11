@@ -8,7 +8,8 @@
 /*------------------------------
   Root & Reset
 ------------------------------*/
-.ei-root {
+.ei-root,
+.ei-modal-overlay--reservation {
   --ei-color-bg: #0e0f12;
   --ei-color-primary: #d86b36;
   --ei-color-secondary: #f29f5c;
@@ -23,6 +24,8 @@
   --ei-spacing-m: 1rem;
   --ei-spacing-l: 2rem;
   --ei-spacing-xl: 3rem;
+}
+.ei-root {
   color: var(--ei-color-text);
   background-color: var(--ei-color-bg);
   font-family: 'Inter', sans-serif;
@@ -54,7 +57,7 @@
 }
 
 .ei-root .header__container{
-  height: 64px; display:flex; align-items:center; gap:.75rem;
+  min-height: 64px; display:flex; align-items:center; gap:.75rem;
 }
 
 .ei-root .nav__logo{ height: 32px; width:auto; display:block; }
@@ -88,31 +91,23 @@
 .ei-root .nav__link:hover,
 .ei-root .nav__link:focus-visible{ background: rgba(255,255,255,.06); }
 
-/* ---- Mobile (base): show brand, hide the rest until toggled ---- */
-.ei-root .nav__item--brand{ margin-right:auto; }
-.ei-root .header__nav .nav__item:not(.nav__item--brand){ display:none; }
-
-/* When the menu is active on mobile, use a dropdown panel that stays in-frame */
+/* Keep the full navigation in the drawer until the inline links fit. */
+.ei-root .header__nav{ display:none; }
 .ei-root .header__nav.header__nav--active{
-  position: fixed; inset: 64px 0 auto 0;  /* uses the header height */
+  display:block; position:absolute; inset:100% 0 auto;
+  max-height:calc(100dvh - 64px); overflow-y:auto;
   background: rgba(14,15,18,.98);
   border-top: 1px solid rgba(255,255,255,.06);
   box-shadow: 0 10px 30px rgba(0,0,0,.35);
-  padding: 1rem 1.25rem 1.25rem;
+  padding: 1rem 1.25rem;
 }
 .ei-root .header__nav.header__nav--active .nav__list{
   justify-content:flex-start; flex-direction:column; align-items:stretch; gap:.25rem;
 }
-.ei-root .header__nav.header__nav--active .nav__item{ display:block; }
-.ei-root .header__nav.header__nav--active .nav__item--brand{ display:none; } /* brand is already visible in the header */
-
-/* ---- Desktop (≥768px): show everything inline; hide the toggle ---- */
-@media (min-width:768px){
+@media (min-width:64rem){
   .ei-root .header__toggle{ display:none; }
-  .ei-root .header__nav{ position: static; }
-  .ei-root .nav__list{ justify-content:center; gap:1.25rem; }
-  .ei-root .header__nav .nav__item{ display:block; }
-  .ei-root .header__nav .nav__item--brand{ margin-right:0; }
+  .ei-root .header__nav{ display:block; }
+  .ei-root .nav__list{ flex-wrap:wrap; gap:clamp(.35rem, 1.2vw, 1.25rem); }
 }
 
 /* Optional: style when scrolled */
@@ -175,8 +170,8 @@
 .ei-hero::before {
   content: ''; position: absolute; top: calc(-1 * var(--ei-hero-bg-offset, 0px)); left: 0;
   width: 100%; height: 120%;
+  background-image: url('../images/hero.png');
   background-image: image-set(
-    url('../images/hero.avif') type('image/avif'),
     url('../images/hero.webp') type('image/webp'),
     url('../images/hero.png') type('image/png')
   );
@@ -187,12 +182,12 @@
 .ei-hero::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg,
-    rgba(176,96,48,0.42) 0%,
-    rgba(176,96,48,0.56) 100%
+    rgba(54,30,15,.82) 0%,
+    rgba(35,20,12,.82) 100%
   );
   z-index: -2;
 }
-.ei-hero__content { max-width: 800px; z-index: 1; }
+.ei-hero__content { min-width:0; max-width:min(100%, 800px); overflow-wrap:anywhere; z-index:1; }
 .ei-hero__title {
   font-family: 'Cormorant Garamond', serif; font-weight: 600;
   font-size: clamp(2.5rem, 6vw, 5rem); color: var(--ei-color-secondary);
@@ -203,7 +198,7 @@
   font-size: clamp(1rem, 3vw, 2rem); color: var(--ei-color-text);
   margin-bottom: var(--ei-spacing-s);
 }
-.ei-hero__subtitle { font-size: 0.875rem; color: var(--ei-color-muted); margin-bottom: var(--ei-spacing-m); }
+.ei-hero__subtitle { font-size: 0.875rem; color: var(--ei-color-text); margin-bottom: var(--ei-spacing-m); }
 .ei-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ei-spacing-m); }
 
 /* Make the “chips” read like the adjacent buttons */
@@ -267,6 +262,7 @@
 ------------------------------*/
 .ei-section__header { text-align: center; margin: var(--ei-spacing-xl) auto var(--ei-spacing-l); }
 .ei-section__title {
+  overflow-wrap: anywhere;
   font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 2rem;
   color: var(--ei-color-secondary); margin-bottom: var(--ei-spacing-s);
 }
@@ -329,6 +325,7 @@
 .ei-menu__list {
   display: grid;
   gap: var(--ei-spacing-m);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center; /* centers individual items regardless of width */
 }
 
@@ -337,10 +334,8 @@
   backdrop-filter: blur(calc(var(--ei-blur) / 2));
   border-radius: var(--ei-radius);
   padding: var(--ei-spacing-m) var(--ei-spacing-l);
-  /* (Optional) keep cards from stretching too wide:
-     width: 100%;
-     max-width: 720px;
-  */
+  max-width:100%;
+  overflow-wrap:anywhere;
 }
 
 .ei-menu__item-name {
@@ -1141,17 +1136,6 @@ input.ei-date::-webkit-calendar-picker-indicator {
 
 
 
-/* === NAV DESKTOP HOTFIX (ensures full nav shows on ≥768px) ===================
-   In case any earlier rules re-hide items after our media block, force desktop
-   to display all items and hide the hamburger. This matches ADK Digital.
-============================================================================= */
-@media (min-width: 768px) {
-  .ei-root .header__nav .nav__item { display: block !important; }
-  .ei-root .header__toggle { display: none !important; }
-  .ei-root .nav__list { display: flex !important; }
-}
-
-
 /* === Ember & Ivy: Nav link font and colors (desktop + mobile) ======================= */
 .ei-root .nav__link{
   font-family: 'Cormorant Garamond', serif;
@@ -1241,4 +1225,70 @@ input.ei-date::-webkit-calendar-picker-indicator {
   top: 4.5rem !important; /* push the bubble down from the top */
   left: 1rem !important;
   z-index: 12000;
+}
+
+.ei-demo-note { color:var(--ei-color-text); font-size:.875rem; }
+.ei-gallery__trigger { display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; }
+.ei-gallery__trigger:focus-visible { outline:3px solid var(--ei-color-secondary); outline-offset:-4px; }
+/* The shared overlay sits outside .ei-root. Apply the Ember palette only
+   to reservation mode so the gallery retains its existing presentation. */
+.ei-modal-overlay--reservation {
+  box-sizing: border-box;
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+}
+.ei-modal-overlay--reservation *,
+.ei-modal-overlay--reservation *::before,
+.ei-modal-overlay--reservation *::after { box-sizing: border-box; }
+.ei-modal-overlay--reservation .ei-modal {
+  display: flex;
+  width: min(100%, 38rem);
+  max-height: calc(100dvh - 2 * clamp(.75rem, 3vw, 1.5rem));
+  padding: clamp(.65rem, 3vw, 1.25rem);
+  border: 1px solid var(--ei-color-secondary);
+  overflow: hidden;
+}
+.ei-modal-overlay--reservation .ei-modal__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.ei-modal__reservation-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  justify-content: space-between;
+  margin-bottom: .5rem;
+}
+.ei-modal__reservation-heading h3 { margin: 0; overflow-wrap: anywhere; }
+.ei-modal__form-close {
+  order: 1;
+  min-height: 44px;
+  background: var(--ei-color-secondary);
+  color: #14100c;
+}
+.ei-modal-overlay--reservation .ei-reservations__form {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: .35rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ei-modal-overlay--reservation .ei-form__control {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+.ei-modal-overlay--reservation :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ei-color-secondary);
+  outline-offset: 2px;
+}
+.ei-root section[id] { scroll-margin-top:5rem; }
+@media (prefers-reduced-motion:reduce) {
+  .ei-root { scroll-behavior:auto; }
 }
