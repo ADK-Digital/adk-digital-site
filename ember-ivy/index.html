@@ -67,7 +67,7 @@
     rel="stylesheet"
   />
   <!-- Preload hero images to improve LCP -->
-  <link rel="preload" as="image" fetchpriority="high" href="./images/hero.avif" />
+  <link rel="preload" as="image" fetchpriority="high" href="./images/hero.webp" type="image/webp" />
   <link rel="preload" as="image" href="./images/hero.webp" type="image/webp" />
   <!-- Favicons -->
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
@@ -175,14 +175,15 @@
 		<!-- Header & Navigation (ADK-style mechanism) -->
 		<header class="header" id="top">
 		  <div class="container header__container">
-			<nav class="header__nav" aria-label="Primary">
-			  <ul class="nav__list">
-				<!-- Brand (always visible) -->
-				<li class="nav__item nav__item--brand">
-				  <a href="#home" class="nav__link nav__link--brand" aria-label="Home">
+			<a href="#home" class="nav__link nav__link--brand" aria-label="Home">
 					<img src="./assets/logo.svg" alt="Ember & Ivy logo" class="nav__logo" />
 				  </a>
-				</li>
+            <button class="header__toggle" type="button" aria-label="Toggle menu" aria-controls="ember-navigation" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <nav id="ember-navigation" class="header__nav" aria-label="Primary">
+			  <ul class="nav__list">
+				<!-- Brand (always visible) -->
 
 				<!-- Full list appears on desktop; collapses into panel on mobile -->
 				<li class="nav__item"><a href="#home" class="nav__link">Home</a></li>
@@ -195,12 +196,6 @@
 				<li class="nav__item"><a href="#contact" class="nav__link">Contact</a></li>
 			  </ul>
 			</nav>
-
-			<!-- Mobile toggle (hidden on desktop by CSS) -->
-			<button class="header__toggle" aria-label="Toggle menu">
-			  <i class="fas fa-bars" aria-hidden="true"></i>
-			  <span class="sr-only">Menu</span>
-			</button>
 		  </div>
 		</header>
 
@@ -209,6 +204,7 @@
         <!-- Hero Section -->
         <section id="home" class="ei-hero" aria-label="Hero">
           <div class="ei-hero__content">
+            <p class="ei-demo-note">Fictional demonstration website by ADK Digital.</p>
             <h1 class="ei-hero__title">Ember &amp; Ivy</h1>
             <p class="ei-hero__tagline">Fire-lit evenings, crafted cocktails &amp; seasonal plates</p>
             <p class="ei-hero__subtitle">An upscale escape for date nights, small groups &amp; discerning foodies</p>
@@ -250,12 +246,12 @@
             <p class="ei-section__subtitle">Explore cocktails, small plates, mains &amp; desserts</p>
           </div>
           <!-- Tab controls -->
-          <div class="ei-menu__tabs" role="tablist">
-            <button class="ei-menu__tab ei-menu__tab--active" role="tab" data-category="cocktails" aria-selected="true">Cocktails</button>
-            <button class="ei-menu__tab" role="tab" data-category="small-plates" aria-selected="false">Small Plates</button>
-            <button class="ei-menu__tab" role="tab" data-category="mains" aria-selected="false">Mains</button>
-            <button class="ei-menu__tab" role="tab" data-category="desserts" aria-selected="false">Desserts</button>
-            <button class="ei-menu__tab" role="tab" data-category="happy-hour" aria-selected="false">Happy Hour</button>
+          <div class="ei-menu__tabs" role="group" aria-label="Menu categories">
+            <button class="ei-menu__tab ei-menu__tab--active" data-category="cocktails" aria-pressed="true">Cocktails</button>
+            <button class="ei-menu__tab" data-category="small-plates" aria-pressed="false">Small Plates</button>
+            <button class="ei-menu__tab" data-category="mains" aria-pressed="false">Mains</button>
+            <button class="ei-menu__tab" data-category="desserts" aria-pressed="false">Desserts</button>
+            <button class="ei-menu__tab" data-category="happy-hour" aria-pressed="false">Happy Hour</button>
           </div>
           <!-- Menu content panels -->
           <div class="ei-menu__panels">
@@ -361,7 +357,7 @@
               <p class="ei-menu__note">Happy Hour daily 4–6 PM in the lounge</p>
             </div>
           </div>
-          <p class="ei-menu__download"><a href="#" aria-label="Download our full PDF menu">Download PDF Menu</a></p>
+          <p class="ei-menu__download"><span>PDF menu unavailable in this demo.</span></p>
         </section>
 
         <!-- Reservations Section -->
@@ -511,22 +507,28 @@
           </div>
           <div class="ei-gallery__grid">
             <figure class="ei-gallery__item">
-              <picture>
+              <button type="button" class="ei-gallery__trigger">
+                <picture>
                 <source srcset="./images/gallery1.webp" type="image/webp" />
                 <img src="./images/gallery1.png" alt="Signature cocktail with citrus garnish" loading="lazy" width="1024" height="1536" />
               </picture>
+              </button>
             </figure>
             <figure class="ei-gallery__item">
-              <picture>
+              <button type="button" class="ei-gallery__trigger">
+                <picture>
                 <source srcset="./images/gallery2.webp" type="image/webp" />
                 <img src="./images/gallery2.png" alt="Gourmet dish with edible flowers" loading="lazy" width="1024" height="1536" />
               </picture>
+              </button>
             </figure>
             <figure class="ei-gallery__item">
-              <picture>
+              <button type="button" class="ei-gallery__trigger">
+                <picture>
                 <source srcset="./images/gallery3.webp" type="image/webp" />
                 <img src="./images/gallery3.png" alt="Candlelit dining room" loading="lazy" width="1536" height="1024" />
               </picture>
+              </button>
             </figure>
           </div>
         </section>

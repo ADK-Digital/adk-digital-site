@@ -1,71 +1,44 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.header__toggle');
+  const nav = document.getElementById('ember-navigation');
+  const desktop = matchMedia('(min-width: 64rem)');
+  const header = toggle.closest('header');
 
-  /* -------------------------------------------
- * ADK-style mobile nav toggle (robust + DOMContentLoaded-safe)
- * ----------------------------------------- */
-(function initAdkNav(){
-  function run(){
-    const adkNav = document.querySelector('.header__nav');
-    const adkToggle = document.querySelector('.header__toggle');
-    if (!adkNav || !adkToggle) return;
+  function setMenu(open) {
+    nav.classList.toggle('header__nav--active', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
 
-    // Initialize ARIA
-    if (!adkToggle.hasAttribute('aria-expanded')) {
-      adkToggle.setAttribute('aria-expanded', 'false');
+  function menuIsOpen() {
+    return toggle.getAttribute('aria-expanded') === 'true';
+  }
+
+  toggle.addEventListener('click', () => setMenu(!menuIsOpen()));
+  header.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuIsOpen()) {
+      toggle.focus();
+      setMenu(false);
     }
-
-    // Toggle panel
-    adkToggle.addEventListener('click', () => {
-      const nowActive = adkNav.classList.toggle('header__nav--active');
-      adkToggle.setAttribute('aria-expanded', nowActive ? 'true' : 'false');
-    });
-
-    // Close after clicking a nav link (delegated)
-    adkNav.addEventListener('click', (e) => {
-      const a = e.target.closest('.nav__link');
-      if (!a) return;
-      const href = a.getAttribute('href') || '';
-      if (href.startsWith('#')) {
-        const id = href.slice(1);
-        const target = document.getElementById(id);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-        e.preventDefault();
-      }
-      if (adkNav.classList.contains('header__nav--active')) {
-        adkNav.classList.remove('header__nav--active');
-        adkToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    // Click outside to close
-    document.addEventListener('click', (e) => {
-      if (!adkNav.classList.contains('header__nav--active')) return;
-      const inside = adkNav.contains(e.target) || adkToggle.contains(e.target);
-      if (!inside) {
-        adkNav.classList.remove('header__nav--active');
-        adkToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run, { once: true });
-  } else {
-    run();
-  }
-})();
-
-// Close panel on breakpoint switch
-  
-
-function adkResponsiveReset() {
-  const adkNav = document.querySelector('.header__nav');
-  const desktop = window.matchMedia('(min-width: 768px)').matches;
-  if (desktop && adkNav) adkNav.classList.remove('header__nav--active');
-}
-window.addEventListener('resize', adkResponsiveReset);
-window.addEventListener('orientationchange', adkResponsiveReset);
-adkResponsiveReset();
-
+  });
+  header.addEventListener('focusout', event => {
+    if (menuIsOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+  });
+  document.addEventListener('click', event => {
+    if (menuIsOpen() && !header.contains(event.target)) setMenu(false);
+  });
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('.nav__link');
+    if (!link || !menuIsOpen() || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const target = document.querySelector(link.hash);
+    target?.setAttribute('tabindex', '-1');
+    target?.focus({ preventScroll:true });
+    setMenu(false);
+  });
+  desktop.addEventListener('change', ({ matches }) => {
+    if (!matches && nav.contains(document.activeElement)) toggle.focus();
+    setMenu(false);
+  });
+});
 
 // Support "scrolled" header class (safe, no undeclared globals)
 (function () {
@@ -87,8 +60,7 @@ adkResponsiveReset();
  *
  * Handles smooth navigation, tabbed menu panels, responsive
  * navigation drawer (hamburger on mobile, full list on desktop),
- * lightbox gallery, modal dialogs (reservations, private dining,
- * event RSVP), parallax, and accessibility enhancements.
+ * lightbox gallery, reservation dialog, parallax, and accessibility enhancements.
  */
 (function () {
   'use strict';
@@ -97,25 +69,6 @@ adkResponsiveReset();
   /* -------------------------------------------
    * Smooth scroll for in-page links (ADK-style compatible)
    * ----------------------------------------- */
-  const unifiedNavLinks = document.querySelectorAll('.nav__link, .ei-nav__link, a[href^="#"]');
-  unifiedNavLinks.forEach((link) => {
-    const href = link.getAttribute('href');
-    if (!href || !href.startsWith('#')) return;
-    link.addEventListener('click', (e) => {
-      const id = href.slice(1);
-      const target = document.getElementById(id);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-      // Close ADK-style mobile panel if open
-      const adkNav = document.querySelector('.header__nav');
-      if (adkNav && adkNav.classList.contains('header__nav--active')) {
-        adkNav.classList.remove('header__nav--active');
-      }
-    });
-  });
-
   /* -------------------------------------------
    * Header scrolled state (robust selector)
    * ----------------------------------------- */
@@ -141,10 +94,10 @@ adkResponsiveReset();
       const category = tab.getAttribute('data-category');
       tabs.forEach((t) => {
         t.classList.remove('ei-menu__tab--active');
-        t.setAttribute('aria-selected', 'false');
+        t.setAttribute('aria-pressed', 'false');
       });
       tab.classList.add('ei-menu__tab--active');
-      tab.setAttribute('aria-selected', 'true');
+      tab.setAttribute('aria-pressed', 'true');
       panels.forEach((panel) => {
         if (panel.getAttribute('data-category') === category) {
           panel.removeAttribute('hidden');
@@ -156,12 +109,12 @@ adkResponsiveReset();
   });
 
   /* -------------------------------------------
-   * Modal (reservations, private dining, RSVP)
+   * Reservation dialog
    * ----------------------------------------- */
   const modalOverlay = document.getElementById('ei-modal-overlay');
   const modalContent = document.getElementById('ei-modal-content');
-  const modalCloseBtn = document.querySelector('.ei-modal__close');
   let previousFocused;
+  let positionLightbox;
 
   function trapFocus(e) {
     if (e.key !== 'Tab' || !modalOverlay) return;
@@ -187,15 +140,13 @@ adkResponsiveReset();
   function openModal(html) {
     if (!modalOverlay || !modalContent) return;
     previousFocused = document.activeElement;
+    modalOverlay.classList.toggle('ei-modal-overlay--reservation', Boolean(html));
     modalContent.innerHTML = html;
+    modalContent.querySelector('.ei-modal__form-close')?.addEventListener('click', closeModal);
     modalOverlay.hidden = false;
     document.body.classList.add('ei-modal-open');
 
     requestAnimationFrame(() => {
-      if (modalCloseBtn) {
-        modalCloseBtn.focus();
-        return;
-      }
       const focusables = modalOverlay.querySelectorAll(
         'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]'
       );
@@ -208,6 +159,7 @@ adkResponsiveReset();
   function closeModal() {
     if (!modalOverlay || !modalContent) return;
     modalOverlay.hidden = true;
+    window.removeEventListener('resize', positionLightbox);
     modalContent.innerHTML = '';
     document.body.classList.remove('ei-modal-open');
     document.removeEventListener('keydown', trapFocus);
@@ -218,12 +170,8 @@ adkResponsiveReset();
     if (previousFocused && typeof previousFocused.focus === 'function') {
       previousFocused.focus();
     }
-    if (modalCloseBtn) modalCloseBtn.hidden = false;
   }
 
-  if (modalCloseBtn) {
-    modalCloseBtn.addEventListener('click', () => closeModal());
-  }
   if (modalOverlay) {
     modalOverlay.addEventListener('click', (e) => {
       if (e.target === modalOverlay) closeModal();
@@ -242,49 +190,19 @@ adkResponsiveReset();
       e.preventDefault();
       const form = document.querySelector('.ei-reservations__form')?.cloneNode(true);
       if (!form) return;
-      form.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-      const html = `<h3 id="ei-modal-title">Reserve a Table</h3>` + form.outerHTML;
+      form.querySelectorAll('[id]').forEach(element => {
+        element.id = 'modal-' + element.id;
+      });
+      form.querySelectorAll('label[for]').forEach(label => {
+        label.htmlFor = 'modal-' + label.htmlFor;
+      });
+      const html = `<div class="ei-modal__reservation-heading">
+        <button type="button" class="ei-button ei-button--secondary ei-modal__form-close">Close dialog</button>
+        <h3 id="ei-modal-title">Reserve a Table</h3>
+      </div>` + form.outerHTML;
       openModal(html);
     });
   }
-
-  // Open Private Dining modal
-  const privateBtn = document.querySelector('[data-action="open-private"]');
-  if (privateBtn) {
-    privateBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const html =
-        `<h3 id="ei-modal-title">Private Dining Inquiry</h3>` +
-        `<form class="ei-form" method="POST" action="https://formspree.io/f/YOUR_FORMSPREE_ID">` +
-        `<div class="ei-form__row"><label for="pd-name" class="ei-form__label">Name</label><input id="pd-name" name="name" class="ei-form__control" required></div>` +
-        `<div class="ei-form__row"><label for="pd-email" class="ei-form__label">Email</label><input type="email" id="pd-email" name="email" class="ei-form__control" required></div>` +
-        `<div class="ei-form__row"><label for="pd-size" class="ei-form__label">Party Size</label><input type="number" id="pd-size" name="party-size" class="ei-form__control" min="1" max="12" required></div>` +
-        `<div class="ei-form__row"><label for="pd-date" class="ei-form__label">Date</label><input type="date" id="pd-date" name="date" class="ei-form__control" required></div>` +
-        `<div class="ei-form__row"><label for="pd-message" class="ei-form__label">Message</label><textarea id="pd-message" name="message" rows="3" class="ei-form__control"></textarea></div>` +
-        `<button type="submit" class="ei-button ei-button--primary">Submit Inquiry</button>` +
-        `</form>`;
-      openModal(html);
-    });
-  }
-
-  // RSVP for events
-  document.querySelectorAll('[data-action="rsvp"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const card = link.closest('.ei-event');
-      const eventTitle = card ? card.querySelector('.ei-event__title')?.textContent : 'Event';
-      const html =
-        `<h3 id="ei-modal-title">RSVP for ${eventTitle}</h3>` +
-        `<p class="ei-modal__intro">We’re excited to host you. Please complete the form below and we’ll be in touch.</p>` +
-        `<form class="ei-form" method="POST" action="https://formspree.io/f/YOUR_FORMSPREE_ID">` +
-        `<div class="ei-form__row"><label class="ei-form__label" for="rsvp-name">Name</label><input id="rsvp-name" name="name" class="ei-form__control" required></div>` +
-        `<div class="ei-form__row"><label class="ei-form__label" for="rsvp-email">Email</label><input type="email" id="rsvp-email" name="email" class="ei-form__control" required></div>` +
-        `<div class="ei-form__row"><label class="ei-form__label" for="rsvp-guests">Number of Guests</label><input type="number" id="rsvp-guests" name="guests" class="ei-form__control" min="1" max="8" required></div>` +
-        `<button type="submit" class="ei-button ei-button--primary">Submit</button>` +
-        `</form>`;
-      openModal(html);
-    });
-  });
 
   /* -------------------------------------------
    * Gallery Lightbox
@@ -302,13 +220,7 @@ adkResponsiveReset();
       return img ? img.outerHTML : '';
     });
     items.forEach((item, idx) => {
-      item.addEventListener('click', (e) => {
-        const target = e.target;
-        if (target && target.matches('img')) {
-          e.preventDefault();
-          openLightbox(idx);
-        }
-      });
+      item.querySelector('.ei-gallery__trigger').addEventListener('click', () => openLightbox(idx));
     });
   }
 
@@ -316,7 +228,6 @@ adkResponsiveReset();
     if (!galleryImages || !galleryImages.length) return;
     currentGalleryIndex = index;
     openModal('');
-    if (modalCloseBtn) modalCloseBtn.hidden = true;
     renderLightbox();
     document.addEventListener('keydown', handleLightboxKeydown);
   }
@@ -346,7 +257,11 @@ adkResponsiveReset();
     // via CSS to float vertically centred in the viewport; their
     // horizontal positions are computed dynamically in JS based on the
     // width of the displayed image.
-    modalContent.innerHTML = `${closeButton}${prevButton}${pictureHTML}${nextButton}`;
+    const focusedControl = document.activeElement.closest('button')?.className;
+    modalContent.innerHTML = `<h3 id="ei-modal-title" class="sr-only">Gallery image</h3>${closeButton}${prevButton}${pictureHTML}${nextButton}`;
+    if (focusedControl && modalContent.querySelector('.' + CSS.escape(focusedControl))) {
+      modalContent.querySelector('.' + CSS.escape(focusedControl)).focus();
+    }
 
     // Obtain references to the newly inserted controls
     const prevEl = modalContent.querySelector('.ei-lightbox-prev');
@@ -415,7 +330,9 @@ adkResponsiveReset();
     setTimeout(updateArrowPositions, 0);
     // Also update on load and resize events
     if (imgEl) imgEl.addEventListener('load', updateArrowPositions);
-    window.addEventListener('resize', updateArrowPositions);
+    window.removeEventListener('resize', positionLightbox);
+    positionLightbox = updateArrowPositions;
+    window.addEventListener('resize', positionLightbox);
   }
 
   function getArrowSvg(dir) {

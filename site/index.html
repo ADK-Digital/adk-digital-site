@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
     <!-- Back to Portfolio button (required markup) -->
     <a
       class="demo-back"
@@ -55,8 +56,6 @@
       <img src="../images/favicon.png" alt="Back to portfolio" width="48" height="48" />
     </a>
 
-    <!-- Skip link for accessibility -->
-    <a href="#main" class="skip-link">Skip to main content</a>
 
     <!-- Site header -->
     <header class="header" id="header" role="banner">
@@ -71,7 +70,7 @@
             <span class="nav__burger"></span>
           </button>
           <ul id="navMenu" class="nav__list">
-            <button class="nav__close" aria-label="Close menu">&times;</button>
+            <li><button class="nav__close" aria-label="Close menu">&times;</button></li>
             <li class="nav__item"><a href="#about" class="nav__link">About</a></li>
             <li class="nav__item"><a href="#practice" class="nav__link">Practice Areas</a></li>
             <li class="nav__item"><a href="#process" class="nav__link">Process</a></li>
@@ -95,7 +94,8 @@
 			<span class="brand-wordmark brand-wordmark--hero brand-wordmark--plaque" aria-hidden="true">
 				Everleaf&nbsp;Law
 			</span>
-          <h1 id="hero-title" class="hero__title">Meticulous litigation &amp; advisory services</h1>
+          <p class="demo-note">Fictional demonstration website by ADK Digital.</p>
+            <h1 id="hero-title" class="hero__title">Meticulous litigation &amp; advisory services</h1>
           <p class="hero__tagline">We turn every leaf.</p>
           <p class="hero__subhead">Clarity, preparation and responsive guidance at every step.</p>
           <div class="hero__actions">
@@ -417,7 +417,7 @@
       <!-- Results section -->
       <section id="results" class="results section" aria-labelledby="results-title">
         <div class="container results__inner">
-          <h2 id="results-title" class="section__title">Representative matters</h2>
+          <h2 id="results-title" class="section__title">Illustrative matters</h2>
           <div class="results__grid">
             <!-- Result 1 -->
             <article class="result">
@@ -487,7 +487,7 @@
       <!-- Testimonials section -->
       <section id="testimonials" class="testimonials section" aria-labelledby="testimonials-title">
         <div class="container testimonials__inner">
-          <h2 id="testimonials-title" class="section__title">Client testimonials</h2>
+          <h2 id="testimonials-title" class="section__title">Sample testimonials</h2>
           <div class="testimonials__list" role="list">
             <article class="testimonial" role="listitem">
               <blockquote class="testimonial__quote">“Everleaf Law navigated our dispute with
@@ -513,7 +513,7 @@
       <!-- Team section -->
       <section id="team" class="team section" aria-labelledby="team-title">
         <div class="container team__inner">
-          <h2 id="team-title" class="section__title">Our team</h2>
+          <h2 id="team-title" class="section__title">Fictional team profiles</h2>
           <div class="team__grid">
             <!-- Attorney 1 -->
             <article class="team-card">
@@ -665,12 +665,12 @@
               >
                 <div class="form__field">
                   <label for="name" class="form__label">Name</label>
-                  <input type="text" id="name" name="name" class="form__input" required />
+                  <input type="text" id="name" name="name" aria-describedby="error-name" class="form__input" required />
                   <span class="form__error" id="error-name" aria-live="polite"></span>
                 </div>
                 <div class="form__field">
                   <label for="email" class="form__label">Email</label>
-                  <input type="email" id="email" name="email" class="form__input" required />
+                  <input type="email" id="email" name="email" aria-describedby="error-email" class="form__input" required />
                   <span class="form__error" id="error-email" aria-live="polite"></span>
                 </div>
                 <div class="form__field">
@@ -679,7 +679,7 @@
                 </div>
                 <div class="form__field">
                   <label for="matter" class="form__label">Matter type</label>
-                  <select id="matter" name="matter" class="form__select" required>
+                  <select id="matter" name="matter" aria-describedby="error-matter" class="form__select" required>
                     <option value="">Select</option>
                     <option value="Litigation">Litigation</option>
                     <option value="Employment">Employment</option>
@@ -692,11 +692,11 @@
                 </div>
                 <div class="form__field">
                   <label for="summary" class="form__label">Brief summary</label>
-                  <textarea id="summary" name="summary" class="form__textarea" rows="4" required></textarea>
+                  <textarea id="summary" name="summary" aria-describedby="error-summary" class="form__textarea" rows="4" required></textarea>
                   <span class="form__error" id="error-summary" aria-live="polite"></span>
                 </div>
                 <div class="form__field form__checkbox-field">
-                  <input type="checkbox" id="consent" name="consent" class="form__checkbox" required />
+                  <input type="checkbox" id="consent" name="consent" aria-describedby="error-consent" class="form__checkbox" required />
                   <label for="consent" class="form__checkbox-label">
                     I understand that submitting this form does not create an attorney‑client
                     relationship.

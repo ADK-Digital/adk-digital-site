@@ -16,6 +16,7 @@
   function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       anchor.addEventListener('click', function (e) {
+        if (this.classList.contains('skip-link') || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
         const href = this.getAttribute('href');
         // Only handle page internal links (exclude external or just '#')
         if (!href || href === '#' || href.startsWith('mailto:') || href.startsWith('tel:')) {
@@ -80,6 +81,7 @@
         }
       }
       if (e.key === 'Escape') {
+        e.preventDefault();
         closeMenu();
       }
     }
@@ -114,28 +116,19 @@
       } else {
         openMenu();
       }
-    
-// Close menu when clicking the explicit close button
-const closeBtn = nav.querySelector('.nav__close');
-if (closeBtn) {
-  closeBtn.addEventListener('click', () => {
-    closeMenu();
-  });
-}
-
-// Close menu when any nav link is activated
-navList.addEventListener('click', (e) => {
-  const link = e.target.closest('.nav__link');
-  if (link) {
-    closeMenu();
-  }
-});
-});
-    // Close menu on window resize
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 768 && nav.classList.contains('nav--open')) {
+    });
+    nav.querySelector('.nav__close').addEventListener('click', closeMenu);
+    navList.addEventListener('click', event => {
+      const link = event.target.closest('.nav__link');
+      if (link && nav.classList.contains('nav--open') && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
         closeMenu();
+        const target = document.querySelector(link.hash);
+        target?.setAttribute('tabindex', '-1');
+        target?.focus({ preventScroll:true });
       }
+    });
+    matchMedia('(max-width: 768px)').addEventListener('change', ({ matches }) => {
+      if (!matches && nav.classList.contains('nav--open')) closeMenu();
     });
   }
 
@@ -172,11 +165,13 @@ navList.addEventListener('click', (e) => {
       // Clear previous errors
       form.querySelectorAll('.form__error').forEach((el) => {
         el.textContent = '';
+        form.querySelector('#' + el.id.slice(6))?.removeAttribute('aria-invalid');
       });
       // Name
       const name = form.querySelector('#name');
       if (!name.value.trim()) {
         valid = false;
+        name.setAttribute('aria-invalid', 'true');
         form.querySelector('#error-name').textContent = 'Please enter your name.';
       }
       // Email
@@ -184,28 +179,33 @@ navList.addEventListener('click', (e) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!email.value.trim() || !emailRegex.test(email.value.trim())) {
         valid = false;
+        email.setAttribute('aria-invalid', 'true');
         form.querySelector('#error-email').textContent = 'Please enter a valid email.';
       }
       // Matter type
       const matter = form.querySelector('#matter');
       if (!matter.value) {
         valid = false;
+        matter.setAttribute('aria-invalid', 'true');
         form.querySelector('#error-matter').textContent = 'Please select a matter type.';
       }
       // Summary
       const summary = form.querySelector('#summary');
       if (!summary.value.trim()) {
         valid = false;
+        summary.setAttribute('aria-invalid', 'true');
         form.querySelector('#error-summary').textContent = 'Please provide a brief summary.';
       }
       // Consent
       const consent = form.querySelector('#consent');
       if (!consent.checked) {
         valid = false;
+        consent.setAttribute('aria-invalid', 'true');
         form.querySelector('#error-consent').textContent = 'Consent is required.';
       }
       if (!valid) {
         e.preventDefault();
+        form.querySelector('[aria-invalid="true"]')?.focus();
       }
     });
   }

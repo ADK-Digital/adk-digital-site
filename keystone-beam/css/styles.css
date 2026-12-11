@@ -126,11 +126,11 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .btn--primary {
   background-color: var(--color-primary90);
-  color: var(--color-light);
+  color: var(--color-dark);
 }
 .btn--primary:hover,
 .btn--primary:focus {
-  background-color: rgba(45, 25, 10, 0.65);
+  background-color: #523522;
   color: var(--color-light);
 }
 
@@ -281,7 +281,7 @@ a:focus, button:focus, input:focus, textarea:focus {
     position: fixed;
     top: var(--header-height);
     right: 0;
-    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
     width: 80%;
     max-width: 300px;
     background-color: var(--color-dark);
@@ -289,14 +289,13 @@ a:focus, button:focus, input:focus, textarea:focus {
     align-items: flex-start;
     padding: 2rem;
     gap: var(--nav-gap); /* ✅ keep spacing consistent */
-    transform: translateX(100%);
-    transition: transform var(--transition);
+    display: none;
     box-shadow: var(--shadow-md);
     overflow-y: auto;
   }
 
   .nav__menu--open { 
-    transform: translateX(0); 
+    display: flex;
   }
 
   .nav__link { 
@@ -445,8 +444,8 @@ a:focus, button:focus, input:focus, textarea:focus {
   color: var(--color-light);
   text-align: center;
   /* Serve the hero background in multiple formats for optimal performance */
+  background-image: url('../images/hero.png');
   background-image: image-set(
-    url('../images/hero.avif') type('image/avif'),
     url('../images/hero.webp') type('image/webp'),
     url('../images/hero.png') type('image/png')
   );
@@ -539,7 +538,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 /* default = desktop, keep them inline */
 .hero__title span {
   display: inline;
-  white-space: nowrap; /* keeps each phrase from splitting mid-word */
+  white-space: normal;
 }
 
 .hero__subtitle {
@@ -587,12 +586,7 @@ a:focus, button:focus, input:focus, textarea:focus {
     font-size: 1.35rem;
   }
   
-  /* mobile = force line breaks at each span */
-@media (max-width: 768px) {
-  .hero__title span {
-    display: block;      /* each span starts on its own line */
-  }
-}
+    .hero__title span { display:block; }
 
 .hero__subtitle {
   display: flex;          /* keep items in one line if space allows */
@@ -663,7 +657,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .services__link {
   font-size: 0.875rem;
-  color: var(--color-primary);
+  color: #72512c;
   font-weight: 500;
   text-decoration: underline;
 }
@@ -756,7 +750,7 @@ a:focus, button:focus, input:focus, textarea:focus {
   transition: transform var(--transition);
   font-size: 0.875rem;
 }
-.project:hover .project__caption { transform: translateY(0); }
+.project:hover .project__caption, .project:focus-within .project__caption { transform: translateY(0); }
 
 .project__title { font-weight: 600; font-family: var(--font-body); }
 .project__desc  { font-weight: 400; }
@@ -1062,7 +1056,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 .form__error {
   font-size: 0.875rem;
-  color: red;
+  color: #a8241a;
 }
 
 /* UPDATED: center the button */
@@ -1260,3 +1254,11 @@ h1, h2, h3 {
   .footer__social { justify-self: end; }
 }
 
+
+.demo-note { color:inherit; font-size:.875rem; }
+.project__trigger { display:block; width:100%; padding:0; border:0; background:none; }
+.project__trigger:focus-visible { outline:3px solid #fff; outline-offset:-5px; }
+.project__caption { pointer-events:none; }
+.lightbox[hidden] { display:none; }
+.lightbox__img { max-height:60dvh; }
+.lightbox__caption { max-width:100%; overflow-wrap:anywhere; }
