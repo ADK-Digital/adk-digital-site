@@ -276,7 +276,7 @@ svg.header__logo {
 }
 .hero__tagline {
   font-family: var(--font-display);
-  font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--color-copper);
+  font-size: 1.5rem; margin-bottom: 0.5rem; color: #ffc39a;
 }
 .hero__subhead { margin-bottom: 1.5rem; font-size: 1rem; color: var(--color-ivory); }
 .hero__actions {
@@ -337,6 +337,7 @@ svg.header__logo {
 .btn--secondary {
   background-color: transparent; color: var(--color-copper); border: 2px solid var(--color-copper);
 }
+.hero .btn--secondary:not(:hover, :focus) { color: #ffc39a; border-color: #ffc39a; }
 .btn--secondary:hover, .btn--secondary:focus { background-color: var(--color-copper); color: var(--color-ivory); box-shadow: 0 4px 8px rgba(0,0,0,0.1); transform: scale(1.02); }
 
 /* Sections */

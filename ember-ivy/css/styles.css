@@ -182,8 +182,8 @@
 .ei-hero::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg,
-    rgba(176,96,48,0.42) 0%,
-    rgba(176,96,48,0.56) 100%
+    rgba(54,30,15,.82) 0%,
+    rgba(35,20,12,.82) 100%
   );
   z-index: -2;
 }
@@ -198,7 +198,7 @@
   font-size: clamp(1rem, 3vw, 2rem); color: var(--ei-color-text);
   margin-bottom: var(--ei-spacing-s);
 }
-.ei-hero__subtitle { font-size: 0.875rem; color: var(--ei-color-muted); margin-bottom: var(--ei-spacing-m); }
+.ei-hero__subtitle { font-size: 0.875rem; color: var(--ei-color-text); margin-bottom: var(--ei-spacing-m); }
 .ei-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ei-spacing-m); }
 
 /* Make the “chips” read like the adjacent buttons */

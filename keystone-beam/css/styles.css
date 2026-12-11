@@ -148,7 +148,7 @@ a:focus, button:focus, input:focus, textarea:focus {
    unchanged elsewhere on the site. */
 .hero .btn--secondary {
   background-color: var(--color-primary90);
-  color: var(--color-light);
+  color: var(--color-dark);
   border-color: transparent;
 }
 .hero .btn--secondary:hover,
@@ -461,22 +461,11 @@ a:focus, button:focus, input:focus, textarea:focus {
   padding-inline: clamp(16px, 4vw, 64px);
 }
 
-/* Soft overlay for readability (slightly stronger at bottom) */
+/* Keep the architectural image visible beneath a warm contrast scrim. */
 .hero__overlay {
   position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  /* Warm, subtle overlay: bronze and steel tint instead of harsh black */
-  /*
-    Warm golden overlay: start with a semi‑opaque wood tone and fade
-    into a deeper slate hue. This tint improves legibility on busy
-    backgrounds without using a solid bubble.
-  */
-  background: linear-gradient(
-    180deg,
-    rgba(var(--color-wood-rgb), 0.88) 0%,   /* top: 88% opacity */
-    rgba(24, 24, 24, 0.98) 100%            /* bottom: 98% opacity */
-  );
+  inset: 0;
+  background: linear-gradient(180deg, rgba(61, 42, 29, .86), rgba(24, 24, 24, .94));
   z-index: 1;
 }
 
@@ -504,6 +493,9 @@ a:focus, button:focus, input:focus, textarea:focus {
 .hero__content .header__brand-name--dark {
   font-size: 2.5rem;
   line-height: 1.2;
+  color: var(--color-light);
+  background-image: none;
+  -webkit-text-stroke: 0;
 }
 
 /* === HERO ACTIONS (buttons) === */
@@ -532,7 +524,7 @@ a:focus, button:focus, input:focus, textarea:focus {
   font-size: 2.25rem;
   font-weight: 600;
   margin: 0 0 0.25rem 0;
-  color: #2b2f33; /* slate/charcoal */
+  color: var(--color-light);
 }
 
 /* default = desktop, keep them inline */
@@ -545,7 +537,7 @@ a:focus, button:focus, input:focus, textarea:focus {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--color-unique);
+  color: #eed2a9;
   margin: 0 0 0.75rem 0;
 }
 .hero__text {
@@ -971,7 +963,7 @@ a:focus, button:focus, input:focus, textarea:focus {
 }
 
 .testimonial__stars {
-  color: var(--color-primary);
+  color: #765226;
   font-size: 1.2rem;
 }
 
@@ -1244,7 +1236,7 @@ h1, h2, h3 {
   /* Desktop footer: lock items into columns */
   .footer__inner {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 1.5rem;
     text-align: left;
