@@ -440,3 +440,13 @@ body{ padding-top: var(--header-h); }              /* prevent content from slidi
 
 /* Ensure in-page anchors account for fixed header */
 [id]{ scroll-margin-top: calc(var(--header-h) + 12px); }
+
+/* Project-fit tool */
+.project-fit-invite { padding-top:0; padding-bottom:0; }
+.project-fit-invite .portfolio-process { margin-top:0; }
+.project-fit-invite h2 { margin:0 0 .5rem; }
+.project-fit-form { padding:clamp(1rem, 3vw, 1.5rem); }
+.project-fit-form textarea { display:block; margin-block:.75rem 1rem; resize:vertical; }
+.project-fit-form button:disabled, .project-fit-form button[aria-disabled="true"] { opacity:.7; cursor:wait; }
+.project-fit-result { margin-top:1.25rem; }
+.project-fit-result [hidden] { display:none; }

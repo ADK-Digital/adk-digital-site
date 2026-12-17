@@ -60,3 +60,6 @@ Semantic HTML5 tags, descriptive `alt` attributes and proper heading hierarchy e
 For more guidance on responsive design and small business websites, consult authoritative resources that emphasise a mobile‑first approach, flexible grids and performance optimisation【494257633164294†L264-L269】【643727002214931†L94-L114】.
 
 Enjoy building your online presence!
+## AI project-fit tool
+
+Open `project-fit.html` from the Services section of the homepage. Serve the repository with a static HTTP server during local testing. The [model notes](models/project-fit/README.md) describe the licensed pretrained vectors, browser inference, and file format.
