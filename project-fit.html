@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find an ADK Digital service that fits your business need.">
+  <title>AI Project-Fit Tool | ADK Digital</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/project-fit.js"></script>
+</head>
+<body class="case-study-page">
+  <a class="case-study__skip" href="#main-content">Skip to main content</a>
+  <header class="header">
+    <nav class="container case-study__nav" aria-label="Primary">
+      <a href="index.html"><img class="nav__logo" src="images/logotrimmed.png" alt="ADK Digital home"></a>
+      <a class="case-study__back" href="index.html#services">Back to Services</a>
+    </nav>
+  </header>
+  <main id="main-content" class="container case-study" tabindex="-1">
+    <h1>AI project-fit tool</h1>
+    <p>Describe what your business needs. The tool suggests one starting point from ADK Digital’s services.</p>
+    <form class="project-fit-form card">
+      <label class="form__label" for="project-need">What does your business need?</label>
+      <p id="project-fit-help">Use plain language, up to 500 characters. The first match downloads about 1.1 MB. Your text stays in your browser.</p>
+      <textarea class="form__textarea" id="project-need" rows="4" maxlength="500" required aria-describedby="project-fit-help"></textarea>
+      <button class="button" type="submit" disabled>Find a service</button>
+      <noscript><p>The tool needs JavaScript. You can browse Services or Contact ADK Digital below.</p></noscript>
+    </form>
+    <div class="project-fit-result">
+      <div role="status" aria-atomic="true">
+        <h2 id="project-fit-title" hidden></h2>
+        <p id="project-fit-message"></p>
+      </div>
+      <a class="case-study__back" id="project-fit-link" hidden></a>
+    </div>
+    <nav class="case-study__actions" aria-label="Browse ADK Digital">
+      <a class="case-study__back" href="index.html#services">Browse Services</a>
+      <a class="case-study__back" href="index.html#contact">Contact ADK Digital</a>
+    </nav>
+  </main>
+</body>
+</html>
